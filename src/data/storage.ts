@@ -6,7 +6,7 @@ import type { AppData } from '@/domain/types'
 
 export const DATA_KEY = 'garage-manager:data'
 const BACKUPS_KEY = 'garage-manager:backups'
-export const DATA_VERSION = 1
+export const DATA_VERSION = 2
 const MAX_BACKUPS = 8
 
 export interface BackupMeta {
@@ -32,6 +32,9 @@ const read = <T>(key: string, fallback: T): T => {
 export const listBackups = (): BackupMeta[] =>
   read<StoredBackup[]>(BACKUPS_KEY, []).map(({ data: _data, ...meta }) => meta)
 
+/** Remove every saved backup (used when moving off the old demo data). */
+export const clearBackups = (): void => localStorage.removeItem(BACKUPS_KEY)
+
 export const lastBackupAt = (): string | undefined => listBackups()[0]?.at
 
 export const createBackup = (data: AppData, kind: BackupMeta['kind']): BackupMeta => {
@@ -54,6 +57,9 @@ export const createBackup = (data: AppData, kind: BackupMeta['kind']): BackupMet
   const { data: _d, ...meta } = entry
   return meta
 }
+
+export const deleteBackup = (id: string): void =>
+  localStorage.setItem(BACKUPS_KEY, JSON.stringify(read<StoredBackup[]>(BACKUPS_KEY, []).filter((b) => b.id !== id)))
 
 export const getBackupData = (id: string): AppData | undefined => read<StoredBackup[]>(BACKUPS_KEY, []).find((b) => b.id === id)?.data
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useParams, useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { useCloseSheet } from '@/app/navigation'
 import { Sheet } from '@/components/layout'
 import { OptionGrid, Segmented, TextField, toast } from '@/components/ui'
@@ -27,7 +27,7 @@ export function StaffPaymentSheet() {
   const [amount, setAmount] = useState(() => defaults(kind))
   const [note, setNote] = useState('')
   const [channel, setChannel] = useState<MoneyChannel>('cash')
-  if (!s || !m) return <Navigate to="/staff" replace />
+  if (!s || !m) return null
 
   const pick = (k: Kind) => {
     setKind(k)

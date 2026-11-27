@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useSheetLinkState } from '@/app/navigation'
 import { TopBar, dismissTopSheet } from '@/components/layout'
 import { Field, Icon, Input, OptionGrid, Segmented, Select, TextField, toast } from '@/components/ui'
 import { supplierBalance } from '@/domain/accounts'
@@ -22,6 +23,7 @@ export function StockInScreen() {
   const supplierPayments = useAppStore((s) => s.supplierPayments)
   const stockIn = useAppStore((s) => s.stockIn)
   const navigate = useNavigate()
+  const sheet = useSheetLinkState()
 
   const initialItems = useMemo<PurchaseItem[]>(() => {
     const list: PurchaseItem[] = []
@@ -86,6 +88,9 @@ export function StockInScreen() {
     <div className="screen screen--cta">
       <TopBar back="/store" title="Buy parts · stock in" />
       <section className="section card stack-14">
+        {suppliers.length === 0 && (
+          <Link to="/suppliers/new" state={sheet} className="dashed-btn">+ Add a supplier first</Link>
+        )}
         <Field label="Supplier *">
           {(id) => (
             <Select

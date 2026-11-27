@@ -1,23 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ConfirmSheet, TopBar } from '@/components/layout'
+import { ConfirmSheet, DeleteAction, TopBar } from '@/components/layout'
 import { Field, Icon, OptionGrid, Switch, Textarea, TextField, toast } from '@/components/ui'
 import { DEFAULT_TEMPLATES, MESSAGE_LABEL } from '@/domain/messages'
 import type { MessageKind, Settings } from '@/domain/types'
 import { fyLabel } from '@/lib/date'
 import { fileToThumb } from '@/lib/files'
-import { parseAmount } from '@/lib/format'
+import { money, parseAmount } from '@/lib/format'
 import { useAppStore } from '@/store'
 
 type ProfileKey = 'garageName' | 'phone' | 'gstin' | 'address' | 'upiId'
 
 export function SettingsScreen() {
   const settings = useAppStore((s) => s.settings)
-  const { updateSettings, resetDemo, clearAll } = useAppStore.getState()
+  const { updateSettings, clearAll, deleteLabourRate } = useAppStore.getState()
   const [profile, setProfile] = useState<Pick<Settings, ProfileKey>>(() => ({ garageName: settings.garageName, phone: settings.phone, gstin: settings.gstin, address: settings.address, upiId: settings.upiId }))
   const [terms, setTerms] = useState(settings.terms)
   const [editTerms, setEditTerms] = useState(false)
-  const [confirm, setConfirm] = useState<'reset' | 'clear' | null>(null)
+  const [confirm, setConfirm] = useState(false)
   const logoRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -95,6 +95,20 @@ export function SettingsScreen() {
         ))}
       </section>
 
+      <section aria-label="Saved work rates" className="section card">
+        <div className="label-up" style={{ marginBottom: 6 }}>Saved work rates</div>
+        {settings.savedLabourRates.length === 0 && <p className="eyebrow" style={{ margin: '6px 0' }}>None yet. Tick “Save this rate for next time” when you add work to a job card.</p>}
+        {settings.savedLabourRates.map((r) => (
+          <div key={r.name} className="line-row">
+            <span className="flex-1 line-row__title">{r.name}</span>
+            <span className="line-row__amt">{money(r.amount)}</span>
+            <DeleteAction variant="icon" label={`Delete saved rate ${r.name}`} title={`Delete “${r.name}”?`} onDelete={() => { deleteLabourRate(r.name); toast('Saved rate deleted') }}>
+              It won't show as a quick pick any more. Job cards that already use it don't change.
+            </DeleteAction>
+          </div>
+        ))}
+      </section>
+
       <section aria-label="Reminders" className="section card">
         <div className="label-up" style={{ marginBottom: 6 }}>Alerts</div>
         {toggles.map((t) => (
@@ -133,24 +147,22 @@ export function SettingsScreen() {
       <section aria-label="Data" className="section card stack">
         <div className="label-up">Data on this phone</div>
         <Link to="/backup" className="btn btn--outline btn--md"><Icon name="cloud" size={18} /> Backup & restore</Link>
-        <button type="button" className="btn btn--outline btn--md" onClick={() => setConfirm('reset')}><Icon name="refresh" size={18} /> Load demo data again</button>
-        <button type="button" className="btn btn--md" style={{ background: 'var(--red-bg)', color: 'var(--red)' }} onClick={() => setConfirm('clear')}><Icon name="trash" size={18} /> Start fresh (delete all data)</button>
+        <button type="button" className="btn btn--md" style={{ background: 'var(--red-bg)', color: 'var(--red)' }} onClick={() => setConfirm(true)}><Icon name="trash" size={18} /> Start fresh (delete all data)</button>
       </section>
 
       {confirm && (
         <ConfirmSheet
-          title={confirm === 'reset' ? 'Load demo data?' : 'Delete all data?'}
-          confirmLabel={confirm === 'reset' ? 'Load demo data' : 'Delete everything'}
+          title="Delete all data?"
+          confirmLabel="Delete everything"
           danger
-          onClose={() => setConfirm(null)}
+          onClose={() => setConfirm(false)}
           onConfirm={() => {
-            if (confirm === 'reset') resetDemo()
-            else clearAll()
-            toast(confirm === 'reset' ? 'Demo data loaded' : 'All data deleted')
-            setConfirm(null)
+            clearAll()
+            toast('All data deleted')
+            setConfirm(false)
           }}
         >
-          {confirm === 'reset' ? 'Everything you entered is replaced with the sample garage data.' : 'Customers, jobs, bills, stock, staff and accounts are deleted. Take a backup first if you may need them.'}
+          Customers, jobs, bills, stock, staff and accounts are deleted. Take a backup first if you may need them.
         </ConfirmSheet>
       )}
     </div>

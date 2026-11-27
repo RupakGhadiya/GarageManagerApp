@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useSheetLinkState } from '@/app/navigation'
-import { TopBar } from '@/components/layout'
+import { TopBar, NotFound } from '@/components/layout'
 import { Icon, Segmented, Switch, toast } from '@/components/ui'
 import { billBreakup, jobAdvance, jobPaid } from '@/domain/billing'
 import type { Job } from '@/domain/types'
@@ -23,7 +23,7 @@ export function BillScreen() {
   const sheet = useSheetLinkState()
   const [doc, setDoc] = useState<Doc>(params.get('doc') === 'est' ? 'est' : job?.invoice ? 'inv' : 'est')
 
-  if (!job) return <Navigate to="/jobs" replace />
+  if (!job) return <NotFound back="/jobs" what="bill" />
   const isInv = doc === 'inv'
   const b = billBreakup(job)
   const paid = jobPaid(job.id, payments)

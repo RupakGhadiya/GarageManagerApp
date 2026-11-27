@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
-import { Sheet, TopBar, dismissTopSheet } from '@/components/layout'
+import { DeleteAction, Sheet, TopBar, dismissTopSheet } from '@/components/layout'
 import { Empty, Icon, Input, toast } from '@/components/ui'
-import { createBackup, formatBytes, getBackupData, listBackups, parseBackupFile, serializeBackupFile, type BackupMeta } from '@/data/storage'
+import { createBackup, deleteBackup, formatBytes, getBackupData, listBackups, parseBackupFile, serializeBackupFile, type BackupMeta } from '@/data/storage'
 import type { AppData } from '@/domain/types'
 import { dayKey, fmtTime, relDay } from '@/lib/date'
 import { downloadText } from '@/lib/files'
@@ -56,22 +56,26 @@ export function BackupScreen() {
         <div className="stack">
           {backups.length === 0 && <Empty title="No backups yet">Tap “Backup now” to save one.</Empty>}
           {backups.map((b) => (
-            <button
-              key={b.id}
-              type="button"
-              className="list-card"
-              onClick={() => {
-                const data = getBackupData(b.id)
-                if (data) setPending({ label: `${relDay(b.at)}, ${fmtTime(b.at)}`, data })
-              }}
-            >
-              <span className="ico ico--blue"><Icon name="refresh" /></span>
-              <span className="flex-1">
-                <span className="list-card__title" style={{ textTransform: 'capitalize' }}>{relDay(b.at)}, {fmtTime(b.at)}</span>
-                <span className="list-card__sub">{KIND[b.kind]} · {b.counts.customers} customers · {b.counts.jobs} jobs</span>
-              </span>
-              <span className="eyebrow">{formatBytes(b.size)}</span>
-            </button>
+            <div key={b.id} className="row" style={{ gap: 6 }}>
+              <button
+                type="button"
+                className="list-card flex-1"
+                onClick={() => {
+                  const data = getBackupData(b.id)
+                  if (data) setPending({ label: `${relDay(b.at)}, ${fmtTime(b.at)}`, data })
+                }}
+              >
+                <span className="ico ico--blue"><Icon name="refresh" /></span>
+                <span className="flex-1">
+                  <span className="list-card__title" style={{ textTransform: 'capitalize' }}>{relDay(b.at)}, {fmtTime(b.at)}</span>
+                  <span className="list-card__sub">{KIND[b.kind]} · {b.counts.customers} customers · {b.counts.jobs} jobs</span>
+                </span>
+                <span className="eyebrow">{formatBytes(b.size)}</span>
+              </button>
+              <DeleteAction variant="icon" label={`Delete backup of ${relDay(b.at)} ${fmtTime(b.at)}`} title="Delete this backup?" onDelete={() => { deleteBackup(b.id); setBackups(listBackups()); toast('Backup deleted') }}>
+                The backup from {relDay(b.at)}, {fmtTime(b.at)} is removed from this phone. Your current data is not touched.
+              </DeleteAction>
+            </div>
           ))}
         </div>
       </section>

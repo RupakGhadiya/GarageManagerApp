@@ -10,6 +10,7 @@ import { lastBackupAt } from '@/data/storage'
 import { dayKey, fmtLongDay, lastNMonths, monthShort } from '@/lib/date'
 import { money, pct } from '@/lib/format'
 import { useAppData } from '@/store'
+import { GetStarted } from './GetStarted'
 import { carTitle, useMoneyEvents } from '@/store/selectors'
 
 const CHIP_ICON = { work: 'car', wait: 'car', ready: 'check', done: 'check' } as const
@@ -102,6 +103,8 @@ export function HomeScreen() {
         <QuickAction to="/accounts/entry/new?kind=expense" state={sheet} icon="wallet" label="Expense" />
         <QuickAction to="/payments/receive" state={sheet} icon="rupee" label="Take payment" />
       </section>
+
+      <GetStarted data={data} />
 
       <section aria-label="Alerts" className="section stack">
         {low.length > 0 && (

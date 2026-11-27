@@ -1,14 +1,15 @@
 import { useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
-import { useSheetLinkState } from '@/app/navigation'
-import { TopBar } from '@/components/layout'
-import { Avatar, Icon, Plate, Segmented } from '@/components/ui'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { afterNavigation, useSheetLinkState } from '@/app/navigation'
+import { DeleteAction, TopBar, NotFound } from '@/components/layout'
+import { Avatar, Icon, Plate, Segmented, toast } from '@/components/ui'
 import { customerBalance } from '@/domain/accounts'
+import { customerImpact, describeImpact } from '@/domain/deletions'
 import { jobChip, jobTotal } from '@/domain/billing'
 import { addDays, fmtDate } from '@/lib/date'
 import { money, num, phone } from '@/lib/format'
 import { telHref } from '@/lib/whatsapp'
-import { useAppData } from '@/store'
+import { useAppData, useAppStore } from '@/store'
 import { carTitle, staffName, useCustomer } from '@/store/selectors'
 
 const MODE = { cash: 'Cash', upi: 'UPI', card: 'Card', split: 'Split' } as const
@@ -19,7 +20,9 @@ export function CustomerProfileScreen() {
   const data = useAppData()
   const sheet = useSheetLinkState()
   const [tab, setTab] = useState<'svc' | 'pay'>('svc')
-  if (!customer) return <Navigate to="/customers" replace />
+  const navigate = useNavigate()
+  const { deleteCustomer, deletePayment } = useAppStore.getState()
+  if (!customer) return <NotFound back="/customers" what="customer" />
 
   const cars = data.cars.filter((c) => c.customerId === customer.id)
   const jobs = data.jobs.filter((j) => j.customerId === customer.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -173,7 +176,8 @@ export function CustomerProfileScreen() {
               pays.map((p, i) => {
                 const j = data.jobs.find((x) => x.id === p.jobId)
                 return (
-                  <Link key={p.id} to={j ? `/jobs/${j.id}/bill` : '#'} className="line-row" style={{ alignItems: 'flex-start' }}>
+                  <div key={p.id} className="line-row" style={{ alignItems: 'flex-start' }}>
+                    <Link to={j ? `/jobs/${j.id}/bill` : `/customers/${customer.id}`} className="row flex-1" style={{ alignItems: 'flex-start', color: 'var(--ink)' }}>
                     <span className={'timeline-dot' + (i === 0 ? ' timeline-dot--on' : '')} />
                     <span className="flex-1">
                       <span className="row-between">
@@ -187,13 +191,33 @@ export function CustomerProfileScreen() {
                         {p.ref ? ` · Ref ${p.ref}` : ''}
                       </span>
                     </span>
-                  </Link>
+                    </Link>
+                    <DeleteAction variant="icon" label={`Delete payment of ${money(p.amount)}`} title="Delete this payment?" onDelete={() => { deletePayment(p.id); toast('Payment deleted') }}>
+                      {money(p.amount)} received on {fmtDate(p.date)} will be removed. The bill will show as unpaid by that amount, and the day book and accounts change too.
+                    </DeleteAction>
+                  </div>
                 )
               })
             ) : (
               <p className="muted" style={{ fontSize: 13, padding: '8px 0' }}>No payments yet.</p>
             ))}
         </div>
+      </section>
+      <section className="section danger-zone">
+        <DeleteAction
+          label="Delete customer"
+          title={`Delete ${customer.name}?`}
+          onDelete={() => {
+            navigate('/customers', { replace: true })
+            afterNavigation(() => deleteCustomer(customer.id))
+            toast(`${customer.name} deleted`)
+          }}
+        >
+          {(() => {
+            const what = describeImpact(customerImpact(data, customer.id), money)
+            return what ? `This also deletes ${what}. Payments drop out of accounts; store parts on open job cards go back to stock.` : 'Nothing else is linked to this customer.'
+          })()}
+        </DeleteAction>
       </section>
     </div>
   )

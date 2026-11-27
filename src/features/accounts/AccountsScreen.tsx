@@ -114,7 +114,7 @@ export function AccountsScreen() {
         <div className="card" style={{ paddingTop: 4, paddingBottom: 4 }}>
           {today.length === 0 && <p className="muted" style={{ fontSize: 13 }}>Nothing entered today.</p>}
           {today.map((e) => (
-            <Link key={e.id} to={e.to} state={e.to.startsWith('/accounts/entry') ? sheet : undefined} className="line-row">
+            <Link key={e.id} to={e.to} state={e.to.startsWith('/accounts/entry') || e.to.startsWith('/store/sales') ? sheet : undefined} className="line-row">
               <span className="flex-1">
                 <span className="line-row__title">{e.title}</span>
                 <span className="line-row__sub">{e.sub}</span>

@@ -1,4 +1,4 @@
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useSheetLinkState } from '@/app/navigation'
 import { Sheet } from '@/components/layout'
 import { billBreakup, jobPaid } from '@/domain/billing'
@@ -14,7 +14,7 @@ export function ServiceRecordSheet() {
   const staff = useAppStore((s) => s.staff)
   const payments = useAppStore((s) => s.payments)
   const sheet = useSheetLinkState()
-  if (!job) return <Navigate to="/customers" replace />
+  if (!job) return null
   const b = billBreakup(job)
   const paid = jobPaid(job.id, payments)
   const modes = [...new Set(payments.filter((p) => p.jobId === job.id).map((p) => p.mode.toUpperCase()))].join(' + ')

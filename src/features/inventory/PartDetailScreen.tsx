@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
-import { useSheetLinkState } from '@/app/navigation'
-import { Sheet, TopBar, dismissTopSheet } from '@/components/layout'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { afterNavigation, useSheetLinkState } from '@/app/navigation'
+import { DeleteAction, Sheet, TopBar, dismissTopSheet, NotFound } from '@/components/layout'
 import { Icon, TextField, toast } from '@/components/ui'
 import { isLow, marginPct } from '@/domain/stock'
 import type { StockMove } from '@/domain/types'
@@ -27,10 +27,11 @@ export function PartDetailScreen() {
   const purchases = useAppStore((s) => s.purchases)
   const adjustStock = useAppStore((s) => s.adjustStock)
   const sheet = useSheetLinkState()
+  const navigate = useNavigate()
   const [adjusting, setAdjusting] = useState(false)
   const [count, setCount] = useState('')
   const [note, setNote] = useState('')
-  if (!part) return <Navigate to="/store" replace />
+  if (!part) return <NotFound back="/store" what="part" />
 
   const mine = moves.filter((m) => m.partId === part.id).sort((a, b) => b.date.localeCompare(a.date))
   const low = isLow(part)
@@ -141,6 +142,20 @@ export function PartDetailScreen() {
             )
           })}
         </div>
+      </section>
+
+      <section className="section danger-zone">
+        <DeleteAction
+          label="Delete part"
+          title={`Delete ${part.name}?`}
+          onDelete={() => {
+            navigate('/store', { replace: true })
+            afterNavigation(() => useAppStore.getState().deletePart(part.id))
+            toast(`${part.name} deleted`)
+          }}
+        >
+          The part and its stock history are removed from the store. Job cards and bills that used it keep their lines as they are.
+        </DeleteAction>
       </section>
 
       {adjusting && (

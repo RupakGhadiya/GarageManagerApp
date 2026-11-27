@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Navigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useCloseSheet } from '@/app/navigation'
 import { Sheet } from '@/components/layout'
 import { QtyStepper, SearchInput, Select, TextField, toast } from '@/components/ui'
@@ -33,7 +33,7 @@ export function AddJobPartSheet() {
     return hits.length ? hits : parts
   }, [q, parts])
 
-  if (!job) return <Navigate to="/jobs" replace />
+  if (!job) return null
   const sel = parts.find((p) => p.id === pick)
   const step = sel && (sel.unit === 'Litre' || sel.unit === 'Kg') ? 0.5 : 1
   const over = sel ? qty > sel.qty : false

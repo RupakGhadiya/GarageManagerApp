@@ -1,42 +1,20 @@
 /**
- * Demo data. Dates are relative to "now" so the app always looks current.
- * Call buildSeed() to get a fresh copy (used on first launch and on reset).
+ * Sample garage used ONLY by unit tests (never loaded in the app).
+ * Dates are relative to "now".
  */
 import { addDays, dayKey, daysAgo, daysFromNow, fyLabel, monthKey } from '@/lib/date'
-import { DEFAULT_TEMPLATES } from '@/domain/messages'
+import { defaultSettings } from '@/data/initial'
 import { daysOfMonth, isWeeklyOff } from '@/domain/staff'
 import type { AppData, Attendance, Job, Settings } from '@/domain/types'
 
-export const defaultSettings = (): Settings => ({
-  garageName: 'Anugrah Automobile',
-  phone: '9822012345',
-  gstin: '27ABCDE1234F1Z5',
-  address: 'Shop 4, Paud Road, Kothrud, Pune 411038',
-  upiId: 'anugrah@upi',
-  invoicePrefix: 'INV',
+const demoSettings = (): Settings => ({
+  ...defaultSettings(),
+  garageName: 'Demo Garage',
   nextInvoiceNo: 319,
   nextEstimateNo: 155,
   nextJobNo: 1043,
   nextCounterNo: 41,
-  defaultGstRate: 18,
-  terms: 'Thank you for your visit. Warranty on parts as per manufacturer.',
-  showUpiQr: true,
-  showSignature: false,
-  reminders: { service: true, due: true, insurance: true, lowStock: true },
-  language: 'en',
-  autoBackup: true,
   openingCash: 4500,
-  savedLabourRates: [
-    { name: 'General service', amount: 1200 },
-    { name: 'Wheel alignment', amount: 500 },
-    { name: 'AC gas refill + leak test', amount: 800 },
-    { name: 'Brake pad change', amount: 450 },
-    { name: 'Clutch overhaul', amount: 2200 },
-    { name: 'Car wash', amount: 300 },
-    { name: 'Battery change', amount: 150 },
-    { name: 'Suspension work', amount: 1500 },
-  ],
-  templates: { ...DEFAULT_TEMPLATES },
 })
 
 export const buildSeed = (): AppData => {
@@ -287,7 +265,7 @@ export const buildSeed = (): AppData => {
     attendance,
     staffPayments,
     dayCloses: [{ day: dayKey(addDays(new Date(), -1)), openingCash: 4500, countedCash: 4500, closedAt: daysAgo(1, 20) }],
-    settings: defaultSettings(),
+    settings: demoSettings(),
     readAlerts: [],
   }
 }

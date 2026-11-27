@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
-import { useSheetLinkState } from '@/app/navigation'
-import { TopBar } from '@/components/layout'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { afterNavigation, useSheetLinkState } from '@/app/navigation'
+import { DeleteAction, TopBar, NotFound } from '@/components/layout'
 import { Icon, Plate, Switch, Textarea, toast } from '@/components/ui'
 import { billBreakup, jobAdvance } from '@/domain/billing'
 import { JOB_STAGES } from '@/domain/types'
@@ -19,10 +19,11 @@ export function JobCardScreen() {
   const payments = useAppStore((s) => s.payments)
   const { setStage, updateJob, toggleLabourDone, removeLabour, removeJobPart } = useAppStore.getState()
   const sheet = useSheetLinkState()
+  const navigate = useNavigate()
   const [adding, setAdding] = useState(false)
   const [newComplaint, setNewComplaint] = useState('')
 
-  if (!job) return <Navigate to="/jobs" replace />
+  if (!job) return <NotFound back="/jobs" what="job card" />
   const b = billBreakup(job)
   const stageIdx = JOB_STAGES.findIndex((s) => s.id === job.stage)
   const advance = jobAdvance(job.id, payments)
@@ -216,6 +217,23 @@ export function JobCardScreen() {
 
       <section className="section">
         <NotesField key={job.id} initial={job.notes} onSave={(notes) => updateJob(job.id, { notes })} />
+      </section>
+
+      <section className="section danger-zone">
+        <DeleteAction
+          label="Delete job card"
+          title={`Delete ${job.number}?`}
+          onDelete={() => {
+            navigate('/jobs', { replace: true })
+            afterNavigation(() => useAppStore.getState().deleteJob(job.id))
+            toast(`${job.number} deleted`)
+          }}
+        >
+          {job.number}
+          {job.invoice ? ` and its bill ${job.invoice.number}` : ''} will be deleted
+          {advance || payments.some((p) => p.jobId === job.id) ? ', with every payment taken on it (removed from accounts)' : ''}.
+          {job.stage !== 'delivered' && job.parts.some((p) => p.partId) ? ' Store parts on it go back to stock.' : ''}
+        </DeleteAction>
       </section>
 
       <div className="cta-bar">

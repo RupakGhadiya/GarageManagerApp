@@ -54,3 +54,12 @@ export function useCloseSheet(fallback: string) {
   const closeNow = useCloseSheetNow(fallback)
   return useCallback(() => dismissTopSheet(closeNow), [closeNow])
 }
+
+/**
+ * Run `fn` once a navigation started in the same tick has committed. Used when
+ * deleting the record a page shows: leave the page first, then delete, so the
+ * page doesn't redirect somewhere else on its own.
+ */
+export const afterNavigation = (fn: () => void): void => {
+  setTimeout(fn, 0)
+}

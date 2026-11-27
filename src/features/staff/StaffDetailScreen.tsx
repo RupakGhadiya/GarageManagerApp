@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
-import { useSheetLinkState } from '@/app/navigation'
-import { TopBar } from '@/components/layout'
-import { Avatar, Icon } from '@/components/ui'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { afterNavigation, useSheetLinkState } from '@/app/navigation'
+import { DeleteAction, TopBar, NotFound } from '@/components/layout'
+import { Avatar, Icon, toast } from '@/components/ui'
 import { daysOfMonth, isWeeklyOff, monthPay } from '@/domain/staff'
 import type { AttendanceMark } from '@/domain/types'
 import { dayKey, fmtDate, monthKey, monthName } from '@/lib/date'
@@ -23,7 +23,9 @@ export function StaffDetailScreen() {
   const markAttendance = useAppStore((st) => st.markAttendance)
   const sheet = useSheetLinkState()
   const [month, setMonth] = useState(monthKey())
-  if (!s) return <Navigate to="/staff" replace />
+  const navigate = useNavigate()
+  const { deleteStaff, deleteStaffPayment } = useAppStore.getState()
+  if (!s) return <NotFound back="/staff" what="employee" />
 
   const today = dayKey()
   const m = monthPay(s, attendance, payments, month)
@@ -125,9 +127,26 @@ export function StaffDetailScreen() {
                 <span className="line-row__sub">Paid {fmtDate(p.date)} · {p.channel === 'cash' ? 'Cash' : 'UPI / bank'}{p.note && p.note !== KIND[p.kind] ? ' · ' + p.note : ''}</span>
               </span>
               <strong>{money(p.amount)}</strong>
+              <DeleteAction variant="icon" label={`Delete ${KIND[p.kind].toLowerCase()} of ${money(p.amount)}`} title={`Delete this ${KIND[p.kind].toLowerCase()}?`} onDelete={() => { deleteStaffPayment(p.id); toast('Payment deleted') }}>
+                {money(p.amount)} paid on {fmtDate(p.date)} is removed from accounts, and this month's payable is worked out again.
+              </DeleteAction>
             </div>
           ))}
         </div>
+      </section>
+      <section className="section danger-zone stack">
+        <p className="eyebrow" style={{ margin: 0 }}>Has {s.name.split(' ')[0]} left? Turn off “Still working here” in Edit to keep their history instead.</p>
+        <DeleteAction
+          label="Delete employee"
+          title={`Delete ${s.name}?`}
+          onDelete={() => {
+            navigate('/staff', { replace: true })
+            afterNavigation(() => deleteStaff(s.id))
+            toast(`${s.name} deleted`)
+          }}
+        >
+          Their attendance and {myPays.length} salary / advance payment{myPays.length === 1 ? '' : 's'} are deleted (removed from accounts). Job cards keep the work, without their name.
+        </DeleteAction>
       </section>
     </div>
   )

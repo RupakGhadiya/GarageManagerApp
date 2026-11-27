@@ -181,7 +181,7 @@ export const moneyEvents = (data: AppData): MoneyEvent[] => {
       title: `Counter sale · ${s.items.map((i) => i.name).join(', ')}`,
       sub: `${modeLabel[s.mode]} · ${fmtTime(s.date)}`,
       category: 'Counter sales',
-      to: '/store',
+      to: `/store/sales/${s.id}`,
     })
   }
   for (const e of data.entries) {

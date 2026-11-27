@@ -214,7 +214,14 @@ function NewJobForm() {
       </section>
 
       <section className="section">
-        <OptionGrid legend="4 · Give to mechanic" cols={2} className="opt opt--left" value={mechanicId} onChange={setMechanicId} options={mechanics} />
+        {mechanics.length > 0 ? (
+          <OptionGrid legend="4 · Give to mechanic" cols={2} className="opt opt--left" value={mechanicId} onChange={setMechanicId} options={mechanics} />
+        ) : (
+          <>
+            <div className="field__label">4 · Give to mechanic</div>
+            <Link to="/staff/new" state={sheet} className="dashed-btn">+ Add your mechanics first (optional)</Link>
+          </>
+        )}
       </section>
 
       <section className="section">

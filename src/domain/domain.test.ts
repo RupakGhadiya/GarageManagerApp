@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { buildSeed } from '@/data/seed'
+import { buildSeed } from '@/test/demoData'
 import { allocatePayment, customerBalance, moneyEvents, oldestUnpaidJob, purchasePending, totals } from './accounts'
 import { billBreakup, jobChip } from './billing'
+import * as del from './deletions'
 import { dueRecurringEntries } from './recurring'
 import { monthPay } from './staff'
 import { isLow, suggestedReorder } from './stock'
@@ -108,5 +109,68 @@ describe('recurring entries', () => {
     expect(due).toHaveLength(1)
     expect(due[0]!.date.slice(0, 7)).toBe('2026-11')
     expect(dueRecurringEntries([rent, { ...due[0]!, id: 'r2' }], now)).toHaveLength(0)
+  })
+})
+
+describe('deletions', () => {
+  const apply = (d: ReturnType<typeof buildSeed>, p: Partial<ReturnType<typeof buildSeed>>) => ({ ...d, ...p })
+
+  it('deleting an open job returns its store parts to stock and removes its payments', () => {
+    const d = buildSeed()
+    const before = d.parts.find((p) => p.id === 'p3')!.qty
+    const after = apply(d, del.deleteJobs(d, ['j1']))
+    expect(after.jobs.some((j) => j.id === 'j1')).toBe(false)
+    expect(after.payments.some((p) => p.jobId === 'j1')).toBe(false)
+    expect(after.parts.find((p) => p.id === 'p3')!.qty).toBe(before + 1)
+  })
+
+  it('deleting a delivered job keeps stock as is', () => {
+    const d = buildSeed()
+    const qty = d.parts.map((p) => p.qty)
+    const after = apply(d, del.deleteJobs(d, ['h0']))
+    expect(after.parts.map((p) => p.qty)).toEqual(qty)
+  })
+
+  it('deleting a customer removes their cars, jobs and payments only', () => {
+    const d = buildSeed()
+    const after = apply(d, del.deleteCustomer(d, 'c1'))
+    expect(after.customers.map((c) => c.id)).not.toContain('c1')
+    expect(after.cars.some((c) => c.customerId === 'c1')).toBe(false)
+    expect(after.jobs.some((j) => j.customerId === 'c1')).toBe(false)
+    expect(after.payments.some((p) => p.customerId === 'c1')).toBe(false)
+    expect(after.customers).toHaveLength(d.customers.length - 1)
+    expect(after.jobs.some((j) => j.customerId === 'c2')).toBe(true)
+  })
+
+  it('deleting a supplier bill takes its stock off and undoes payments against it', () => {
+    const d = buildSeed()
+    const oil = d.parts.find((p) => p.id === 'p1')!.qty
+    const after = apply(d, del.deletePurchase(d, 'pu1'))
+    expect(after.parts.find((p) => p.id === 'p1')!.qty).toBe(oil - 20)
+    expect(after.supplierPayments.some((p) => p.id === 'spy1')).toBe(false)
+  })
+
+  it('deleting a counter sale puts items back', () => {
+    const d = buildSeed()
+    const wipers = d.parts.find((p) => p.id === 'p6')!.qty
+    const after = apply(d, del.deleteCounterSale(d, 'cs1'))
+    expect(after.parts.find((p) => p.id === 'p6')!.qty).toBe(wipers + 2)
+    expect(after.counterSales).toHaveLength(0)
+  })
+
+  it('deleting staff clears their attendance, payments and mechanic links', () => {
+    const d = buildSeed()
+    const after = apply(d, del.deleteStaff(d, 's1'))
+    expect(after.staffPayments.some((p) => p.staffId === 's1')).toBe(false)
+    expect(Object.values(after.attendance).some((m) => 's1' in m)).toBe(false)
+    expect(after.jobs.some((j) => j.mechanicId === 's1' || j.labour.some((l) => l.mechanicId === 's1'))).toBe(false)
+  })
+
+  it('deleting a supplier keeps parts but unlinks them', () => {
+    const d = buildSeed()
+    const after = apply(d, del.deleteSupplier(d, 'sp1'))
+    expect(after.parts).toHaveLength(d.parts.length)
+    expect(after.parts.some((p) => p.supplierId === 'sp1')).toBe(false)
+    expect(after.purchases.some((p) => p.supplierId === 'sp1')).toBe(false)
   })
 })

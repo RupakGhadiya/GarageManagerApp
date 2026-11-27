@@ -92,7 +92,7 @@ export function DayBookScreen() {
       <div className="section section--tight card" style={{ paddingTop: 4, paddingBottom: 4 }}>
         {rows.length === 0 && <p className="muted" style={{ fontSize: 13 }}>No entries.</p>}
         {rows.map((e) => (
-          <Link key={e.id} to={e.to} state={e.to.startsWith('/accounts/entry') ? sheet : undefined} className="line-row">
+          <Link key={e.id} to={e.to} state={e.to.startsWith('/accounts/entry') || e.to.startsWith('/store/sales') ? sheet : undefined} className="line-row">
             <span className={'ico ico--sm ' + (e.direction === 'in' ? 'ico--green' : 'ico--red')} style={{ fontSize: 18, fontWeight: 700 }}>{e.direction === 'in' ? '+' : '−'}</span>
             <span className="flex-1">
               <span className="line-row__title">{e.title}</span>

@@ -1,6 +1,6 @@
 # Garage Manager — mobile web app
 
-React + TypeScript build of the *Garage Manager App* design (mobile screens). Data is saved in the browser (localStorage); demo data loads on first open.
+React + TypeScript build of the *Garage Manager App* design (mobile screens). Data is saved in the browser (localStorage). The app starts empty — a **Get started** checklist on Home walks through the first setup.
 
 ```bash
 npm install
@@ -15,7 +15,8 @@ npm run build    # type check + production build
 src/
   app/            App shell, routes (pages + bottom-sheet routes), navigation hooks, start-up tasks
   domain/         Pure business logic — no React: types, billing/GST, balances & ledger, staff pay, stock, alerts
-  data/           Demo seed data and the storage/backup adapter (swap this for an API later)
+  data/           Empty starting state + default settings, and the storage/backup adapter (swap this for an API later)
+  test/           Sample garage data used only by unit tests
   store/          Zustand store split into slices per domain, persisted to localStorage; selector hooks
   components/
     ui/           Design-system primitives (icons, fields, chips, segmented, switch, toast…)

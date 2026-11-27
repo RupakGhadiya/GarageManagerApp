@@ -1,12 +1,13 @@
-import { Link, Navigate, useParams } from 'react-router-dom'
-import { useSheetLinkState } from '@/app/navigation'
-import { TopBar } from '@/components/layout'
-import { Avatar, Icon, Plate, Badge } from '@/components/ui'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { afterNavigation, useSheetLinkState } from '@/app/navigation'
+import { DeleteAction, TopBar, NotFound } from '@/components/layout'
+import { Avatar, Badge, Icon, Plate, toast } from '@/components/ui'
 import { jobChip, jobTotal } from '@/domain/billing'
+import { carImpact, describeImpact } from '@/domain/deletions'
 import { addDays, diffDays, fmtDate } from '@/lib/date'
 import { money, num, phone } from '@/lib/format'
 import { openWhatsApp } from '@/lib/whatsapp'
-import { useAppStore } from '@/store'
+import { getAppData, useAppStore } from '@/store'
 import { carTitle, useCar, useCustomer, useSettings } from '@/store/selectors'
 
 export function CarDetailScreen() {
@@ -16,7 +17,9 @@ export function CarDetailScreen() {
   const allJobs = useAppStore((s) => s.jobs)
   const settings = useSettings()
   const sheet = useSheetLinkState()
-  if (!car) return <Navigate to="/customers" replace />
+  const navigate = useNavigate()
+  const deleteCar = useAppStore((s) => s.deleteCar)
+  if (!car) return <NotFound back="/customers" what="car" />
 
   const jobs = allJobs.filter((j) => j.carId === car.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   const spent = jobs.filter((j) => j.invoice).reduce((s, j) => s + jobTotal(j), 0)
@@ -157,6 +160,23 @@ export function CarDetailScreen() {
             )
           })}
         </div>
+      </section>
+
+      <section className="section danger-zone">
+        <DeleteAction
+          label="Delete car"
+          title={`Delete ${car.number}?`}
+          onDelete={() => {
+            navigate(`/customers/${car.customerId}`, { replace: true })
+            afterNavigation(() => deleteCar(car.id))
+            toast(`${car.number} deleted`)
+          }}
+        >
+          {(() => {
+            const what = describeImpact(carImpact(getAppData(), car.id), money, false)
+            return what ? `This also deletes ${what} for this car. The customer stays.` : 'The customer stays; nothing else is linked to this car.'
+          })()}
+        </DeleteAction>
       </section>
 
       <div className="cta-bar">

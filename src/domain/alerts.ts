@@ -62,7 +62,7 @@ export const buildAlerts = (data: AppData, lastBackupAt?: string): Alert[] => {
     }
   }
 
-  if (lastBackupAt && dayKey(lastBackupAt) === today)
+  if (lastBackupAt && dayKey(lastBackupAt) === today && data.customers.length > 0)
     out.push({ id: `backup-${today}`, kind: 'cloud', title: 'Backup done', sub: 'Saved on this phone', to: '/backup', group: 'Today' })
 
   if (s.reminders.due)

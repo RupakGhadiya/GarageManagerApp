@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
-import { useSheetLinkState } from '@/app/navigation'
-import { TopBar } from '@/components/layout'
-import { Badge, Icon, Segmented } from '@/components/ui'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { afterNavigation, useSheetLinkState } from '@/app/navigation'
+import { DeleteAction, TopBar, NotFound } from '@/components/layout'
+import { Badge, Icon, Segmented, toast } from '@/components/ui'
 import { purchasePaid, supplierBalance } from '@/domain/accounts'
 import { diffDays, fmtDate, fmtDayMonth, fyStart } from '@/lib/date'
 import { money, phone } from '@/lib/format'
@@ -20,7 +20,9 @@ export function SupplierDetailScreen() {
   const parts = useAppStore((s) => s.parts)
   const sheet = useSheetLinkState()
   const [tab, setTab] = useState<'b' | 'p'>('b')
-  if (!supplier) return <Navigate to="/more" replace />
+  const navigate = useNavigate()
+  const { deleteSupplier, deletePurchase, deleteSupplierPayment } = useAppStore.getState()
+  if (!supplier) return <NotFound back="/more" what="supplier" />
 
   const bal = supplierBalance(supplier, purchases, payments, fyStart())
   const bills = purchases.filter((p) => p.supplierId === supplier.id).sort((a, b) => b.date.localeCompare(a.date))
@@ -99,6 +101,9 @@ export function SupplierDetailScreen() {
                       {pending <= 0 ? <Badge tone="ready">Paid</Badge> : paid > 0 ? <Badge tone="wait">Part paid</Badge> : <Badge tone="red">Unpaid</Badge>}
                     </span>
                   </span>
+                  <DeleteAction variant="icon" label={`Delete bill ${b.billNo}`} title={`Delete bill ${b.billNo}?`} onDelete={() => { deletePurchase(b.id); toast(`Bill ${b.billNo} deleted`) }}>
+                    The {b.items.length} item{b.items.length > 1 ? 's' : ''} on this bill come off your stock{paid > 0 ? `, and ${money(paid)} paid against it is removed from accounts` : ''}.
+                  </DeleteAction>
                 </div>
               )
             }) : <p className="muted" style={{ fontSize: 13 }}>No purchases yet.</p>)}
@@ -115,9 +120,25 @@ export function SupplierDetailScreen() {
                   <strong style={{ fontSize: 14 }}>{money(p.amount)}</strong>
                   <span style={{ display: 'block', marginTop: 3 }}>{p.mode === 'cash' ? <Badge tone="wait">Cash</Badge> : <Badge tone="online">Online</Badge>}</span>
                 </span>
+                <DeleteAction variant="icon" label={`Delete payment of ${money(p.amount)}`} title="Delete this payment?" onDelete={() => { deleteSupplierPayment(p.id); toast('Payment deleted') }}>
+                  {money(p.amount)} paid on {fmtDate(p.date)} is removed. You will owe {supplier.name} that much again.
+                </DeleteAction>
               </div>
             )) : <p className="muted" style={{ fontSize: 13 }}>No payments yet.</p>)}
         </div>
+      </section>
+      <section className="section danger-zone">
+        <DeleteAction
+          label="Delete supplier"
+          title={`Delete ${supplier.name}?`}
+          onDelete={() => {
+            navigate('/more', { replace: true })
+            afterNavigation(() => deleteSupplier(supplier.id))
+            toast(`${supplier.name} deleted`)
+          }}
+        >
+          This also deletes {bills.length} purchase bill{bills.length === 1 ? '' : 's'} and {pays.length} payment{pays.length === 1 ? '' : 's'} (removed from accounts). Parts already in stock stay in the store.
+        </DeleteAction>
       </section>
     </div>
   )

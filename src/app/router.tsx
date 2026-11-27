@@ -26,6 +26,7 @@ import { PartFormSheet } from '@/features/inventory/PartFormSheet'
 import { StockInScreen } from '@/features/inventory/StockInScreen'
 import { CounterSaleSheet } from '@/features/inventory/CounterSaleSheet'
 import { ReorderSheet } from '@/features/inventory/ReorderSheet'
+import { CounterSaleDetailSheet } from '@/features/inventory/CounterSaleDetailSheet'
 import { SupplierDetailScreen } from '@/features/suppliers/SupplierDetailScreen'
 import { SupplierFormSheet } from '@/features/suppliers/SupplierFormSheet'
 import { PaySupplierSheet } from '@/features/suppliers/PaySupplierSheet'
@@ -87,6 +88,7 @@ const SHEETS: [string, ComponentType, ComponentType][] = [
   ['/store/parts/:id/edit', PartFormSheet, PartDetailScreen],
   ['/store/counter-sale', CounterSaleSheet, StoreScreen],
   ['/store/reorder', ReorderSheet, StoreScreen],
+  ['/store/sales/:id', CounterSaleDetailSheet, DayBookScreen],
   ['/suppliers/new', SupplierFormSheet, MoreScreen],
   ['/suppliers/:id/edit', SupplierFormSheet, SupplierDetailScreen],
   ['/suppliers/:id/pay', PaySupplierSheet, SupplierDetailScreen],

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useCloseSheet } from '@/app/navigation'
 import { Sheet } from '@/components/layout'
 import { Check, OptionGrid, TextField, toast } from '@/components/ui'
@@ -24,7 +24,7 @@ export function AddWorkSheet() {
   const [saveRate, setSaveRate] = useState(true)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  if (!job) return <Navigate to="/jobs" replace />
+  if (!job) return null
 
   const submit = () => {
     const e: Record<string, string> = {}
@@ -40,6 +40,7 @@ export function AddWorkSheet() {
 
   return (
     <Sheet title="Add work & labour" sub={job.number} fallback={`/jobs/${job.id}`} onSubmit={submit}>
+      {rates.length > 0 && (
       <div>
         <div className="field__label">
           Common work <span className="field__hint">· your saved rates</span>
@@ -62,8 +63,9 @@ export function AddWorkSheet() {
           ))}
         </div>
       </div>
+      )}
       <TextField label="Work name *" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} placeholder="e.g. AC gas refill" />
-      <OptionGrid legend="Mechanic" cols={4} value={mechanicId} onChange={setMechanicId} options={staff.map((s) => ({ value: s.id, label: s.name.split(' ')[0] }))} />
+      {staff.length > 0 && <OptionGrid legend="Mechanic" cols={4} value={mechanicId} onChange={setMechanicId} options={staff.map((s) => ({ value: s.id, label: s.name.split(' ')[0] }))} />}
       <div className="grid-2">
         <TextField label="Time (hours)" inputMode="decimal" value={hours} onChange={(e) => setHours(e.target.value)} placeholder="1.5" />
         <TextField label="Labour charge *" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} error={errors.amount} placeholder="₹0" />

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useCloseSheet } from '@/app/navigation'
 import { Sheet } from '@/components/layout'
 import { Icon, OptionGrid, TextField, toast } from '@/components/ui'
@@ -28,7 +28,7 @@ export function PaySupplierSheet() {
   const [amount, setAmount] = useState<string | null>(null)
   const [mode, setMode] = useState<SupplierPayMode>('upi')
   const [ref, setRef] = useState('')
-  if (!supplier) return <Navigate to="/more" replace />
+  if (!supplier) return null
   const owed = supplierBalance(supplier, purchases, payments, fyStart()).owed
   const amt = amount === null ? (bills.length ? selTotal : owed) : parseAmount(amount)
 
